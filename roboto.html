@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilim-Dastyor | Ilmiy Loyiha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card { transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Navigatsiya -->
+    <nav class="bg-blue-600 p-4 text-white shadow-lg sticky top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-wider">BILIM-DASTYOR</h1>
+            <span class="text-sm bg-blue-500 px-3 py-1 rounded-full">7-sinf Yordamchisi</span>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 max-w-2xl">
+        <!-- Salomlashish -->
+        <section id="home" class="mt-4">
+            <h2 class="text-2xl font-bold mb-2 text-blue-700">Xush kelibsiz!</h2>
+            <p class="text-slate-600 mb-6">Bugun qaysi yo'nalishda bilimingizni oshiramiz? Tanlang:</p>
+
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Fan Tanlash -->
+                <button onclick="showTopic('math')" class="card bg-white p-6 rounded-2xl shadow-md border-l-4 border-blue-500 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-lg text-left">Matematika</h3>
+                        <p class="text-sm text-slate-500">Geometriya va Algebra</p>
+                    </div>
+                    <span class="text-2xl">📐</span>
+                </button>
+
+                <button class="card bg-white p-6 rounded-2xl shadow-md border-l-4 border-orange-500 flex items-center justify-between opacity-60">
+                    <div>
+                        <h3 class="font-bold text-lg text-left">Fizika (Tez kunda)</h3>
+                        <p class="text-sm text-slate-500">Elektr va Mexanika</p>
+                    </div>
+                    <span class="text-2xl">⚡</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Mavzu va Tanlov Bo'limi -->
+        <section id="content-area" class="hidden mt-6">
+            <button onclick="goBack()" class="text-blue-600 mb-4 flex items-center text-sm font-medium">
+                ← Orqaga qaytish
+            </button>
+            
+            <div class="bg-white p-6 rounded-2xl shadow-xl">
+                <h3 id="selected-title" class="text-xl font-bold mb-4">Mavzu tanlang</h3>
+                
+                <div id="action-buttons" class="space-y-3">
+                    <button onclick="startLesson()" class="w-full bg-indigo-100 text-indigo-700 p-4 rounded-xl font-semibold hover:bg-indigo-200 transition">
+                        📖 Nazariy bilim olish
+                    </button>
+                    <button onclick="startTest()" class="w-full bg-green-100 text-green-700 p-4 rounded-xl font-semibold hover:bg-green-200 transition">
+                        📝 Test topshirish
+                    </button>
+                </div>
+
+                <!-- Test Joyi -->
+                <div id="test-screen" class="hidden">
+                    <div class="bg-slate-100 p-4 rounded-lg mb-4">
+                        <p id="question-text" class="font-medium text-lg text-center"></p>
+                    </div>
+                    <div id="options-container" class="grid gap-2">
+                        <!-- Variantlar JS orqali keladi -->
+                    </div>
+                </div>
+
+                <!-- Dars Joyi -->
+                <div id="lesson-screen" class="hidden text-slate-700 leading-relaxed">
+                    <div class="bg-yellow-50 p-4 border-l-4 border-yellow-400 rounded">
+                        <p><strong>Uchburchak</strong> — bir to'g'ri chiziqda yotmaydigan uchta nuqta va ularni ketma-ket tutashtiruvchi uchta kesmadan iborat shakl.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const data = {
+            math: {
+                title: "Matematika (Uchburchaklar)",
+                lesson: "Uchburchaklarning ichki burchaklari yig'indisi har doim 180 gradusga teng bo'ladi. To'g'ri burchakli uchburchakda bir burchak 90 gradusdir.",
+                test: {
+                    q: "Uchburchakning ichki burchaklari yig'indisi necha gradus?",
+                    options: ["90°", "180°", "360°", "120°"],
+                    correct: "180°"
+                }
+            }
+        };
+
+        function showTopic(subject) {
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('content-area').classList.remove('hidden');
+            document.getElementById('selected-title').innerText = data[subject].title;
+        }
+
+        function goBack() {
+            document.getElementById('home').classList.remove('hidden');
+            document.getElementById('content-area').classList.add('hidden');
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('lesson-screen').classList.add('hidden');
+            document.getElementById('action-buttons').classList.remove('hidden');
+        }
+
+        function startLesson() {
+            document.getElementById('action-buttons').classList.add('hidden');
+            document.getElementById('lesson-screen').classList.remove('hidden');
+            document.getElementById('lesson-screen').innerHTML += `<p class='mt-4'>${data.math.lesson}</p>`;
+        }
+
+        function startTest() {
+            document.getElementById('action-buttons').classList.add('hidden');
+            const testScreen = document.getElementById('test-screen');
+            testScreen.classList.remove('hidden');
+            
+            document.getElementById('question-text').innerText = data.math.test.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.math.test.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "p-3 border-2 border-slate-200 rounded-xl hover:border-blue-500 transition font-medium";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if(opt === data.math.test.correct) {
+                        alert("To'g'ri! Barakalla! 🎉");
+                        goBack();
+                    } else {
+                        alert("Xato, qayta urinib ko'ring! ❌");
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>
